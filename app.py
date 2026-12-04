@@ -88,7 +88,7 @@ with st.expander("Como tirar uma boa fotografia"):
     st.markdown(
         "- Um só folíolo, ao centro e a encher quase toda a imagem\n"
         "- Fundo neutro (cinzento) e luz natural forte mas indireta, sem reflexos\n"
-        "- O modelo foi treinado com fotografias de laboratório"
+        "- O modelo foi treinado com fotografias de laboratório")
         
 
 modelo, classes = carregar_modelo()
