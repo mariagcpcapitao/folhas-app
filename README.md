@@ -2,7 +2,7 @@
 
 Aplicação web do projeto de Inteligência Computacional (ISEC, 2026/27), Fase III.
 
-**Aplicação online:** COLOCAR_AQUI_O_LINK_DO_STREAMLIT
+**Aplicação online:** https://folhas-ic.streamlit.app/
 
 ## O que faz
 
