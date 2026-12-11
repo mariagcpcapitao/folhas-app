@@ -54,7 +54,7 @@ def classificar(modelo, img):
     return x, prob
 
 
-def mostrar_resultado(img, x64, prob, classes, titulo):
+def mostrar_resultado(img, x64, prob, classes, titulo,prob_min):
     st.subheader(titulo)
     col_img, col_res = st.columns([1, 1.4])
     with col_img:
@@ -63,19 +63,23 @@ def mostrar_resultado(img, x64, prob, classes, titulo):
                  caption="O que o modelo vê (64x64)")
     with col_res:
         ordem = np.argsort(prob)[::-1]
+        visiveis = [k for k in ordem if prob[k] >= prob_min]
+
         melhor = ordem[0]
         st.markdown("**Classe prevista:** {}".format(nome_legivel(classes[melhor])))
         st.markdown("`{}` com confiança **{:.1%}**".format(classes[melhor], prob[melhor]))
         if prob[melhor] < 0.5:
             st.warning("Previsão incerta: nenhuma classe tem mais de 50% de probabilidade.")
-        st.markdown("**5 classes mais prováveis**")
-        for k in ordem[:5]:
+        st.markdown("**Classes mais prováveis (≥ {:.0%})**".format(prob_min))
+        if not visiveis:
+            st.info("Nenhuma classe atinge a probabilidade mínima escolhida.")
+        for k in visiveis[:5]:
             st.progress(float(prob[k]), text="{}: {:.1%}".format(nome_legivel(classes[k]), prob[k]))
-        with st.expander("Probabilidades das 38 classes"):
+        with st.expander("Probabilidades das classes acima do limiar ({} de 38)".format(len(visiveis))):
             tabela = [{"Classe": classes[k], "Nome": nome_legivel(classes[k]),
-                       "Probabilidade": round(float(prob[k]), 4)} for k in ordem]
-            st.dataframe(tabela, width="stretch", hide_index=True)
-    return classes[melhor], float(prob[melhor])
+                       "Probabilidade": round(float(prob[k]), 4)} for k in visiveis]
+            st.dataframe(tabela, width="stretch", hide_index=True)    
+        return classes[melhor], float(prob[melhor])
 
 
 # ---------------- Interface ----------------
@@ -109,7 +113,7 @@ with separador_ficheiro:
         dados = f.getvalue()
         img = Image.open(f)
         x64, prob = classificar(modelo, img)
-        classe, conf = mostrar_resultado(ImageOps.exif_transpose(img), x64, prob, classes, f.name)
+        classe, conf = mostrar_resultado(ImageOps.exif_transpose(img), x64, prob, classes, f.name, prob_min)
         chave = hashlib.md5(dados).hexdigest()
         if chave not in st.session_state.vistos:
             st.session_state.vistos.add(chave)
@@ -123,7 +127,7 @@ with separador_camara:
         dados = foto.getvalue()
         img = Image.open(foto)
         x64, prob = classificar(modelo, img)
-        classe, conf = mostrar_resultado(img, x64, prob, classes, "Fotografia da câmara")
+        classe, conf = mostrar_resultado(img, x64, prob, classes, "Fotografia da câmara", prob_min)        
         chave = hashlib.md5(dados).hexdigest()
         if chave not in st.session_state.vistos:
             st.session_state.vistos.add(chave)
