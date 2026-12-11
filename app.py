@@ -83,7 +83,10 @@ st.set_page_config(page_title="FolhaS: doenças em folhas", page_icon="🍃", la
 st.title("🍃 FolhaS: classificação de doenças em folhas")
 st.write("Classificador de 38 classes (14 espécies, saudáveis e com doença), treinado com o dataset "
          "PlantVillage por transfer learning (MobileNetV2). Projeto de Inteligência Computacional, ISEC.")
-
+with st.sidebar:
+    st.header("Opções")
+    prob_min = st.slider("Probabilidade mínima para mostrar uma classe (%)",
+                         min_value=0, max_value=100, value=5, step=1) / 100
 with st.expander("Como tirar uma boa fotografia"):
     st.markdown(
         "- Um só folíolo, ao centro e a encher quase toda a imagem\n"
